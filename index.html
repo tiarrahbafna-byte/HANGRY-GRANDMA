@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Hangry Grandma Game</title>
+    <style>
+        /* --- FUNNY CARTOON STYLES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #feca57 0%, #ff9f43 100%);
+            color: #222;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* --- CONTAINER --- */
+        .game-container {
+            background: #fff;
+            border: 6px solid #222;
+            border-radius: 30px;
+            padding: 25px;
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+            box-shadow: 8px 8px 0px #222;
+        }
+
+        h1 {
+            font-size: 2.3rem;
+            color: #ee5253;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        p.instruction {
+            color: #576574;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* --- GRANDMA'S MOUTH --- */
+        .grandma-mouth {
+            background: #ff6b6b;
+            border: 6px solid #222;
+            border-radius: 50% 50% 30% 30%;
+            padding: 30px 15px;
+            margin: 0 auto 25px;
+            max-width: 380px;
+            box-shadow: inset 0px -15px 0px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* Teeth/Food Grid */
+        .teeth-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        /* Food Items acting as teeth options */
+        .tooth {
+            width: 45px;
+            height: 45px;
+            background: #fff;
+            border: 4px solid #222;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease;
+            user-select: none;
+            box-shadow: 0 4px 0 #222;
+        }
+
+        .tooth:hover {
+            transform: scale(1.2) rotate(5deg);
+            background: #fff2cc;
+        }
+
+        /* When food is eaten */
+        .tooth.pulled {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0);
+        }
+
+        /* --- STATS --- */
+        .stats {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #222;
+        }
+
+        .stats span {
+            color: #10ac84;
+            font-size: 1.4rem;
+        }
+
+        .btn {
+            background: #10ac84;
+            color: white;
+            border: 4px solid #222;
+            padding: 10px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 #222;
+        }
+
+        .btn:hover {
+            background: #1dd1a1;
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 #222;
+        }
+
+        .btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #222;
+        }
+
+        /* --- FUNNY JUMPSCARE OVERLAY --- */
+        .jumpscare-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #ff0000;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .jumpscare-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+            animation: crazyShake 0.1s infinite;
+        }
+
+        .granny-face {
+            width: 75%;
+            max-width: 400px;
+        }
+
+        .jumpscare-text {
+            color: #fff;
+            font-size: 3.5rem;
+            font-weight: 900;
+            -webkit-text-stroke: 3px #222;
+            margin-top: 20px;
+            text-shadow: 4px 4px 0px #000;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes crazyShake {
+            0% { transform: translate(5px, 5px) rotate(0deg); }
+            20% { transform: translate(-5px, -3px) rotate(-3deg); }
+            40% { transform: translate(-6px, 2px) rotate(3deg); }
+            60% { transform: translate(4px, -4px) rotate(-1deg); }
+            80% { transform: translate(-3px, 4px) rotate(2deg); }
+            100% { transform: translate(3px, -2px) rotate(0deg); }
+        }
+
+        /* --- RESPONSIVE ADJUSTMENTS --- */
+        @media (max-width: 480px) {
+            h1 { font-size: 1.7rem; }
+            .tooth { width: 38px; height: 38px; font-size: 1.2rem; border-width: 3px; }
+            .jumpscare-text { font-size: 2.2rem; }
+            .grandma-mouth { padding: 20px 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Hangry Grandma!</h1>
+        <p class="instruction">Grandma wants soft snacks. Avoid the ONE rock-hard food item or her dentures will pop out!</p>
+
+        <div class="stats">
+            Snacks Fed: <span id="scoreDisplay">0</span> / 11
+        </div>
+
+        <div class="grandma-mouth">
+            <!-- Top Snacks Row -->
+            <div class="teeth-row">
+                <div class="tooth" data-index="0">🍦</div>
+                <div class="tooth" data-index="1">🍌</div>
+                <div class="tooth" data-index="2">🍩</div>
+                <div class="tooth" data-index="3">🍰</div>
+                <div class="tooth" data-index="4">🍮</div>
+                <div class="tooth" data-index="5">🥞</div>
+            </div>
+            
+            <!-- Bottom Snacks Row -->
+            <div class="teeth-row">
+                <div class="tooth" data-index="6">🧋</div>
+                <div class="tooth" data-index="7">🍓</div>
+                <div class="tooth" data-index="8">🥑</div>
+                <div class="tooth" data-index="9">🍇</div>
+                <div class="tooth" data-index="10">🧀</div>
+                <div class="tooth" data-index="11">🍉</div>
+            </div>
+        </div>
+
+        <button class="btn" id="resetBtn" style="display: none;" onclick="initGame()">Feed Her Again</button>
+    </div>
+
+    <!-- FUNNY JUMPSCARE -->
+    <div class="jumpscare-overlay" id="jumpscareOverlay" onclick="closeJumpscare()">
+        <!-- Funny Angry Grandma SVG Face -->
+        <svg class="granny-face" viewBox="0 0 200 200" xmlns="http://w3.org">
+            <circle cx="100" cy="100" r="90" fill="#ffddcc" stroke="#222" stroke-width="6"/>
+            <!-- Big Angry Eyes -->
+            <circle cx="65" cy="85" r="22" fill="#fff" stroke="#222" stroke-width="5"/>
+            <circle cx="65" cy="85" r="8" fill="#000"/>
+            <circle cx="135" cy="85" r="22" fill="#fff" stroke="#222" stroke-width="5"/>
+            <circle cx="135" cy="85" r="8" fill="#000"/>
+            <!-- Angry Eyebrows -->
+            <path d="M40 60 L85 80" stroke="#222" stroke-width="8" stroke-linecap="round"/>
+            <path d="M160 60 L115 80" stroke="#222" stroke-width="8" stroke-linecap="round"/>
+            <!-- Big Curly Hair Group -->
+            <circle cx="100" cy="30" r="30" fill="#dddddd" stroke="#222" stroke-width="5"/>
+            <circle cx="60" cy="40" r="25" fill="#dddddd" stroke="#222" stroke-width="5"/>
+            <circle cx="140" cy="40" r="25" fill="#dddddd" stroke="#222" stroke-width="5"/>
+            <!-- Funny Glasses -->
+            <rect x="40" y="75" width="50" height="25" rx="5" fill="none" stroke="#ff4757" stroke-width="6"/>
+            <rect x="110" y="75" width="50" height="25" rx="5" fill="none" stroke="#ff4757" stroke-width="6"/>
+            <line x1="90" y1="85" x2="110" y2="85" stroke="#ff4757" stroke-width="6"/>
+            <!-- Giant Scream Mouth -->
+            <circle cx="100" cy="145" r="35" fill="#780202" stroke="#222" stroke-width="6"/>
+            <!-- Flying Dentures Out of Mouth -->
+            <g transform="translate(65, 125)">
+                <rect x="0" y="0" width="70" height="15" rx="5" fill="#ffb3b3" stroke="#222" stroke-width="3"/>
+                <rect x="5" y="10" width="10" height="10" fill="#fff" stroke="#222" stroke-width="2"/>
+                <rect x="20" y="10" width="10" height="10" fill="#fff" stroke="#222" stroke-width="2"/>
+                <rect x="35" y="10" width="10" height="10" fill="#fff" stroke="#222" stroke-width="2"/>
+                <rect x="50" y="10" width="10" height="10" fill="#fff" stroke="#222" stroke-width="2"/>
+            </g>
+        </svg>
+        <div class="jumpscare-text">THAT'S TOO HARD! 🦷💥</div>
+        <p style="color: #fff; font-weight: bold; margin-top: 15px; background: rgba(0,0,0,0.4); padding: 5px 15px; border-radius: 20px;">Click anywhere to apologize...</p>
+    </div>
+
+    <!-- FUNNY AUDIO GENERATOR -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Chewing / gulp sound
+        function playChompSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.15);
+            gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15);
+            osc.connect(gain);
